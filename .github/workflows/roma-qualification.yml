@@ -174,6 +174,7 @@ jobs:
           "$tools/usr/bin/m4" --version
           printf '%s\n' "$tools/usr/bin" >> "$GITHUB_PATH"
           printf 'BISON_PKGDATADIR=%s\n' "$tools/usr/share/bison" >> "$GITHUB_ENV"
+          printf 'M4=%s\n' "$tools/usr/bin/m4" >> "$GITHUB_ENV"
       - name: Build PostgreSQL packages and run the Linux gates with Bazel
         id: bazel_ci
         shell: bash
@@ -183,7 +184,7 @@ jobs:
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
           flags=(--registry=https://registry.tbzl.dev/ --registry=https://bcr.bazel.build/
-            --remote_cache= --remote_executor= --jobs=2 --action_env=PATH --action_env=BISON_PKGDATADIR)
+            --remote_cache= --remote_executor= --jobs=2 --action_env=PATH --action_env=BISON_PKGDATADIR --action_env=M4)
           "${bazel[@]}" build "${flags[@]}" \
             //release:sql_toolchain_bin //release:sql_toolchain_bin_sha256 //lean:pg_core_oleans
           "${bazel[@]}" test "${flags[@]}" --test_output=errors \
