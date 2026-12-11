@@ -90,7 +90,7 @@ jobs:
           for target in //release:sql_toolchain_bin_sha256 //lean:pg_core_oleans; do
             "$ROMA" build --fetched "$MODULE_SOURCES" --jobs=2 "$target" || failed=1
           done
-          for target in //examples/... //lean:all //lean:pg_core_compiled_consume_test //tools/regen:gate2_all; do
+          for target in //examples/... //lean/... //lean:pg_core_compiled_consume_test //tools/regen:gate2_all; do
             "$ROMA" test --fetched "$MODULE_SOURCES" --jobs=2 "$target" || failed=1
           done
           exit "$failed"
@@ -150,6 +150,21 @@ jobs:
           bazelisk-cache: false
           disk-cache: false
           repository-cache: false
+      - name: Provision Meson parser tools in runner scratch
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools=$(mktemp -d "$RUNNER_TEMP/pg-parser-tools.XXXXXX")
+          cd "$tools"
+          apt-get download flex bison m4
+          for package in ./*.deb; do
+            dpkg-deb -x "$package" "$tools"
+          done
+          "$tools/usr/bin/flex" --version
+          "$tools/usr/bin/bison" --version
+          "$tools/usr/bin/m4" --version
+          printf '%s\n' "$tools/usr/bin" >> "$GITHUB_PATH"
+          printf 'BISON_PKGDATADIR=%s\n' "$tools/usr/share/bison" >> "$GITHUB_ENV"
       - name: Build PostgreSQL packages and run the Linux gates with Bazel
         id: bazel_ci
         shell: bash
@@ -159,7 +174,7 @@ jobs:
           printf 'BAZEL_QUALIFICATION_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
           bazel=(bazel --nosystem_rc --nohome_rc "--output_user_root=$scratch")
           flags=(--registry=https://registry.tbzl.dev/ --registry=https://bcr.bazel.build/
-            --remote_cache= --remote_executor= --jobs=2)
+            --remote_cache= --remote_executor= --jobs=2 --action_env=PATH --action_env=BISON_PKGDATADIR)
           "${bazel[@]}" build "${flags[@]}" \
             //release:sql_toolchain_bin //release:sql_toolchain_bin_sha256 //lean:pg_core_oleans
           "${bazel[@]}" test "${flags[@]}" --test_output=errors \
