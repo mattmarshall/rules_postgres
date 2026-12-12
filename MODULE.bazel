@@ -29,15 +29,6 @@ bazel_dep(name = "rules_shell", version = "0.6.1")
 # pre-removal list.
 bazel_dep(name = "rules_meson", version = "0.0.2")
 
-# Keep qualification pinned to the reviewed Meson source until the registry
-# publishes 0.0.2.
-archive_override(
-    module_name = "rules_meson",
-    urls = ["https://github.com/tomato-bazel/rules_meson/archive/830a8f0011218cecbaf1da35f8ee5515d98e3a55.tar.gz"],
-    integrity = "sha256-0mE4OCD7eH8CKjytmAUp9Z61TFNLiPcHwr52uAyqLGg=",
-    strip_prefix = "rules_meson-830a8f0011218cecbaf1da35f8ee5515d98e3a55",
-)
-
 bazel_dep(name = "flex", version = "2.6.4.bcr.10", dev_dependency = True)
 bazel_dep(name = "bison", version = "3.8.2.bcr.13", dev_dependency = True)
 bazel_dep(name = "m4", version = "1.4.21.bcr.8", dev_dependency = True)
